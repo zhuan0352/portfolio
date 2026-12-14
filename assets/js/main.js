@@ -1,5 +1,6 @@
 // Highlights the navigation link for the section being read, keeps the footer
-// year current, runs the mood slider and wakes the project demos early.
+// year current, runs the mood slider, wakes the project demos early, and
+// plays blog videos.
 (() => {
   'use strict';
 
@@ -134,5 +135,79 @@
   document.querySelectorAll('a[data-wake]').forEach((a) => {
     a.addEventListener('pointerenter', wake);
     a.addEventListener('focus', wake);
+  });
+})();
+
+// Blog videos. Until someone clicks play, the post shows only a thumbnail
+// stored on this site, so YouTube is not contacted at all. On click, the
+// YouTube player (privacy-enhanced, no cookies before playing) replaces it.
+// While it plays, the background pulses at the video's data-bpm.
+(() => {
+  'use strict';
+
+  const boxes = [...document.querySelectorAll('.video[data-youtube]')];
+  if (!boxes.length) return;
+
+  let apiReady = null;
+  function loadApi() {
+    if (apiReady) return apiReady;
+    apiReady = new Promise((resolve, reject) => {
+      if (window.YT && window.YT.Player) { resolve(window.YT); return; }
+      const previous = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (previous) previous(); resolve(window.YT); };
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      tag.onerror = reject;
+      document.head.appendChild(tag);
+    });
+    return apiReady;
+  }
+
+  const bg = () => window.livingBackground;
+  let current = null;   // the player whose music is driving the background
+
+  boxes.forEach((box) => {
+    const id = box.dataset.youtube;
+    const bpm = Number(box.dataset.bpm) || 0;
+    const button = box.querySelector('.video-play');
+    if (!button) return;
+
+    button.addEventListener('click', () => {
+      const slot = document.createElement('div');
+      box.appendChild(slot);
+      button.disabled = true;
+
+      loadApi().then((YT) => {
+        let timer = 0;
+        const report = (player, playing) => {
+          if (!bpm || !bg()) return;
+          if (playing) current = player;
+          if (current !== player) return;
+          bg().setMusic({ playing, bpm, time: player.getCurrentTime() });
+        };
+
+        const player = new YT.Player(slot, {
+          host: 'https://www.youtube-nocookie.com',
+          videoId: id,
+          playerVars: { autoplay: 1, rel: 0, playsinline: 1, origin: location.origin },
+          events: {
+            onReady: (e) => { button.remove(); e.target.playVideo(); },
+            onStateChange: (e) => {
+              const playing = e.data === YT.PlayerState.PLAYING;
+              report(player, playing);
+              clearInterval(timer);
+              // Re-sync with the video's clock now and then, so seeking or
+              // buffering never leaves the pulse off the beat for long.
+              if (playing) timer = setInterval(() => report(player, true), 2000);
+            },
+          },
+        });
+      }).catch(() => {
+        // YouTube could not be reached: open the video there instead.
+        window.open(`https://www.youtube.com/watch?v=${id}`, '_blank', 'noopener');
+        slot.remove();
+        button.disabled = false;
+      });
+    });
   });
 })();

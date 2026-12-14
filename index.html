@@ -170,10 +170,29 @@
     </section>
 
     <!-- ───────────── Blog ───────────── -->
-    <section id="blog" data-bg="blog" class="soon">
+    <section id="blog" data-bg="blog">
       <h2 class="title"><span class="num">04</span>Blog</h2>
-      <p class="soon-big">Coming soon.</p>
-      <p class="soon-note">Notes on what I am building and learning. The first posts are on their way.</p>
+
+      <!--
+        One <article class="post"> per post, newest first.
+        A video post: the thumbnail and play button show until someone clicks;
+        only then is YouTube loaded (see main.js). data-bpm makes the
+        background pulse in time while it plays.
+      -->
+      <article class="post">
+        <div class="post-head">
+          <h3 class="post-title">Alive x I Could Be The One <span>(Zhuoran Remix)</span></h3>
+          <p class="post-text">I just made this mashup of Alive and I Could Be The One. Hope you enjoy!</p>
+        </div>
+
+        <div class="video" data-youtube="aFPd47QTwnw" data-bpm="128">
+          <button class="video-play" type="button" aria-label="Play Alive x I Could Be The One (Zhuoran Remix)">
+            <img src="assets/img/blog/alive-x-i-could-be-the-one.jpg" width="1280" height="720" loading="lazy" alt="">
+            <span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+          </button>
+        </div>
+        <p class="post-link"><a href="https://www.youtube.com/watch?v=aFPd47QTwnw" target="_blank" rel="noopener">Watch on YouTube</a></p>
+      </article>
     </section>
 
     <!-- ───────────── Resume ───────────── -->

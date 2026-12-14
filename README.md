@@ -13,6 +13,7 @@ and nothing to install.
 | `assets/js/background.js` | The background. The look of each section is in `PRESETS` at the top. |
 | `assets/js/main.js` | Highlights the current section in the navigation, runs the mood slider, and wakes the project demos early. |
 | `assets/img/projects/` | Screenshots of the deployed projects. |
+| `assets/img/blog/` | Thumbnails for blog posts. |
 | `assets/img/resume-preview.png` | The resume preview shown on the page. |
 | `assets/files/Zhuoran-Liu-Resume.pdf` | The resume that the Resume section links to. |
 | `CNAME` | Tells GitHub Pages to serve the site at `zhuoran6.com`. |
@@ -46,6 +47,13 @@ and nothing to install.
 - **Cursor lamp:** the glow that follows the cursor is set by `LAMP` in
   `background.js` (its size, how much it brightens the page, how much it calms
   the pattern, and how strongly the pattern bends around it).
+- **Blog posts:** each post is one `<article class="post">` in the Blog
+  section, newest first. For a YouTube video, copy the mashup post: set
+  `data-youtube` to the video's ID (the part after `v=` in its link), put its
+  thumbnail in `assets/img/blog/`, and set `data-bpm` to the track's tempo so
+  the background pulses with it (leave `data-bpm` out for no pulse). YouTube is
+  only loaded when someone presses play. If the pulse lands off the beat,
+  adjust `offset` in `MUSIC` in `background.js`.
 - **Mood slider:** "How's your week going?" in About. The replies are in
   `REPLIES` in `main.js`; how far it pushes the background is `MOOD` in
   `background.js`. The visitor's answer is remembered in their browser only.

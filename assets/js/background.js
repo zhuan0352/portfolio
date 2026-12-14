@@ -15,6 +15,8 @@
     5. The visitor's mood: the "How's your week going?" slider calls
        livingBackground.setMood(0 to 1). Low slows and softens everything,
        high speeds it up and makes it livelier (see MOOD below).
+    6. Music: while a blog video plays, main.js calls livingBackground.setMusic()
+       with its tempo and position, and the pattern pulses on the beat (see MUSIC).
 
   To restyle the background, edit PRESETS. Keys match the data-bg attribute
   on each <section> in index.html.
@@ -53,6 +55,15 @@
     contrast: [0.65, 1.2],
     warp:     [0.55, 1.45],
     freq:     [0.8, 1.2],    // shape size (lower = bigger, calmer shapes)
+  };
+
+  // How the pattern dances while a blog video plays.
+  const MUSIC = {
+    kick: 0.45,      // contrast jump on each beat
+    zoom: 0.05,      // how much the shapes swell on each beat
+    decay: 7,        // how fast each kick fades (higher = snappier)
+    speed: 1.8,      // extra flow speed while the music plays
+    offset: 0,       // seconds: shift this if the pulse lands off the beat
   };
 
   const TEXT_VEIL = 0.55;          // pattern strength behind the text column (0 to 1)
@@ -266,6 +277,11 @@
   let pointerInside = false;
   let lamp = [0, 0, 0];            // eased x, y (CSS pixels) and strength
 
+  let music = 0;                  // eased 0 to 1: how much the music is driving things
+  let musicOn = false;
+  let musicBpm = 120;
+  let musicTime = 0;               // video position (s) at musicStamp
+  let musicStamp = 0;              // performance.now() when musicTime was reported
   let mood = 0.5;                  // eased mood, 0 to 1 (0.5 = neutral)
   let moodTarget = 0.5;
   let pageRgb = '';                // page colour last handed to the stylesheet
@@ -354,7 +370,8 @@
 
     clock += dt;
     mood = lerp(mood, moodTarget, 1 - Math.exp(-dt / 0.6));
-    flow += dt * cur.speed * moodFx('speed');
+    music = lerp(music, musicOn ? 1 : 0, 1 - Math.exp(-dt / (musicOn ? 0.5 : 1.2)));
+    flow += dt * cur.speed * moodFx('speed') * (1 + MUSIC.speed * music);
 
     // A soft pool of stronger pattern wanders on its own.
     const wanderX = 0.5 + 0.34 * Math.sin(clock / 37 + phase[3]);
@@ -378,12 +395,23 @@
     return m < 0 ? lerp(1, MOOD[key][0], -m) : lerp(1, MOOD[key][1], m);
   }
 
+  // 0 to 1 at each beat, decaying until the next one.
+  function beatPulse() {
+    if (music < 0.002) return 0;
+    const t = musicTime + (musicOn ? (performance.now() - musicStamp) / 1000 : 0) - MUSIC.offset;
+    const beat = (t * musicBpm) / 60;
+    const phase = beat - Math.floor(beat);
+    return Math.exp(-phase * MUSIC.decay) * music;
+  }
+
   function draw() {
     if (!cur) return;
     // Slow drift, each setting on its own cycle so the mix never repeats.
-    const freq = cur.freq * (1 + 0.10 * Math.sin(clock / 47 + phase[0])) * moodFx('freq');
+    const pulse = beatPulse();
+    const freq = cur.freq * (1 + 0.10 * Math.sin(clock / 47 + phase[0])) * moodFx('freq') * (1 - MUSIC.zoom * pulse);
     const warp = cur.warp * (1 + 0.18 * Math.sin(clock / 71 + phase[1])) * moodFx('warp');
-    const contrast = cur.contrast * (1 + 0.10 * Math.sin(clock / 59 + phase[2])) * moodFx('contrast');
+    const contrast = cur.contrast * (1 + 0.10 * Math.sin(clock / 59 + phase[2])) * moodFx('contrast')
+      * (1 + MUSIC.kick * pulse + 0.1 * music);
 
     // Hand the page's current colour to the stylesheet, so the top bar matches it.
     const rgb = cur.page.map((c) => Math.round(c * 255)).join(', ');
@@ -502,6 +530,12 @@
     setMood(value) {
       moodTarget = clamp01(Number(value) || 0);
       if (paused) { mood = moodTarget; draw(); }
+    },
+    // { playing, bpm, time }: time is the video's position in seconds right now.
+    setMusic({ playing, bpm, time } = {}) {
+      musicOn = !!playing;
+      if (bpm) musicBpm = bpm;
+      if (typeof time === 'number') { musicTime = time; musicStamp = performance.now(); }
     },
   };
 })();
