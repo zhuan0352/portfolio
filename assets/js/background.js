@@ -34,8 +34,8 @@
   // page     colour of the page in that section
   // tint     colour of the pattern (a deeper shade of the page colour works best)
   const PRESETS = {
-    about:      { freq: 0.70, warp: 1.30, levels: 5, cell: 2, contrast: 0.95, lines: 0.00, speed: 0.300, page: '#f3dfbf', tint: '#d18d42' },
-    experience: { freq: 1.00, warp: 0.85, levels: 4, cell: 3, contrast: 0.90, lines: 0.00, speed: 0.300, page: '#d6e7cf', tint: '#5d9a5a' },
+    about:      { freq: 1.00, warp: 0.85, levels: 5, cell: 2, contrast: 0.90, lines: 0.00, speed: 0.700, page: '#cfeac8', tint: '#4c9c49' },
+    experience: { freq: 1.00, warp: 0.85, levels: 4, cell: 3, contrast: 0.90, lines: 0.00, speed: 0.300, page: '#cfeac8', tint: '#4c9c49' },
     blog:       { freq: 0.85, warp: 1.25, levels: 8, cell: 2, contrast: 1.00, lines: 1.00, speed: 0.026, page: '#cfe1f1', tint: '#4c80b8' },
     projects:   { freq: 1.25, warp: 0.60, levels: 4, cell: 6, contrast: 0.90, lines: 0.00, speed: 0.022, page: '#e1d7f3', tint: '#8163c4' },
     resume:     { freq: 0.45, warp: 0.50, levels: 3, cell: 3, contrast: 0.75, lines: 0.00, speed: 0.016, page: '#f6dad0', tint: '#d47258' },
