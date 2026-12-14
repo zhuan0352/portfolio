@@ -58,10 +58,16 @@
   };
 
   // How the pattern dances while a blog video plays.
+  // Each beat eases in (attack), then fades (decay); while it lasts it
+  // glides the whole pattern a little (travel), surges the flow forward so the
+  // shapes morph (surge), swells them (zoom) and lifts the contrast (kick).
   const MUSIC = {
-    kick: 0.45,      // contrast jump on each beat
-    zoom: 0.05,      // how much the shapes swell on each beat
-    decay: 7,        // how fast each kick fades (higher = snappier)
+    travel: 1.2,     // how far each beat pushes the pattern
+    surge: 0.6,      // how much each beat morphs the shapes
+    zoom: 0.04,      // how much the shapes swell on each beat
+    kick: 0.25,      // contrast lift on each beat
+    attack: 0.12,    // share of a beat it takes to reach full strength
+    decay: 5,        // how fast each beat fades (higher = snappier)
     speed: 1.8,      // extra flow speed while the music plays
     offset: 0,       // seconds: shift this if the pulse lands off the beat
   };
@@ -69,6 +75,7 @@
   const TEXT_VEIL = 0.55;          // pattern strength behind the text column (0 to 1)
   const MAX_DPR = 1.5;             // caps resolution to keep laptops and phones cool
   const FRAME_MS = 1000 / 30;      // the motion is slow, 30 fps is plenty
+  const MUSIC_FRAME_MS = 1000 / 60; // while music plays, so each beat moves smoothly
   const STORE_KEY = 'bg-paused';
 
   const canvas = document.getElementById('bg');
@@ -282,6 +289,8 @@
   let musicBpm = 120;
   let musicTime = 0;               // video position (s) at musicStamp
   let musicStamp = 0;              // performance.now() when musicTime was reported
+  let beat = 0;                    // current beat strength, 0 to 1
+  const shift = [0, 0];            // how far the beats have pushed the pattern
   let mood = 0.5;                  // eased mood, 0 to 1 (0.5 = neutral)
   let moodTarget = 0.5;
   let pageRgb = '';                // page colour last handed to the stylesheet
@@ -371,7 +380,14 @@
     clock += dt;
     mood = lerp(mood, moodTarget, 1 - Math.exp(-dt / 0.6));
     music = lerp(music, musicOn ? 1 : 0, 1 - Math.exp(-dt / (musicOn ? 0.5 : 1.2)));
-    flow += dt * cur.speed * moodFx('speed') * (1 + MUSIC.speed * music);
+    beat = beatPulse();
+    flow += dt * (cur.speed * moodFx('speed') * (1 + MUSIC.speed * music) + MUSIC.surge * beat);
+    // Each beat glides the pattern; the direction turns slowly so it wanders.
+    if (beat > 0) {
+      const angle = clock * 0.15 + phase[5];
+      shift[0] += Math.cos(angle) * MUSIC.travel * beat * dt;
+      shift[1] += Math.sin(angle) * MUSIC.travel * beat * dt;
+    }
 
     // A soft pool of stronger pattern wanders on its own.
     const wanderX = 0.5 + 0.34 * Math.sin(clock / 37 + phase[3]);
@@ -395,19 +411,22 @@
     return m < 0 ? lerp(1, MOOD[key][0], -m) : lerp(1, MOOD[key][1], m);
   }
 
-  // 0 to 1 at each beat, decaying until the next one.
+  // Strength of the current beat, 0 to 1: eases in, then fades smoothly.
   function beatPulse() {
     if (music < 0.002) return 0;
     const t = musicTime + (musicOn ? (performance.now() - musicStamp) / 1000 : 0) - MUSIC.offset;
-    const beat = (t * musicBpm) / 60;
-    const phase = beat - Math.floor(beat);
-    return Math.exp(-phase * MUSIC.decay) * music;
+    const beats = (t * musicBpm) / 60;
+    const p = beats - Math.floor(beats);
+    const env = p < MUSIC.attack
+      ? smooth(p / MUSIC.attack)
+      : Math.exp(-((p - MUSIC.attack) / (1 - MUSIC.attack)) * MUSIC.decay);
+    return env * music;
   }
 
   function draw() {
     if (!cur) return;
     // Slow drift, each setting on its own cycle so the mix never repeats.
-    const pulse = beatPulse();
+    const pulse = beat;
     const freq = cur.freq * (1 + 0.10 * Math.sin(clock / 47 + phase[0])) * moodFx('freq') * (1 - MUSIC.zoom * pulse);
     const warp = cur.warp * (1 + 0.18 * Math.sin(clock / 71 + phase[1])) * moodFx('warp');
     const contrast = cur.contrast * (1 + 0.10 * Math.sin(clock / 59 + phase[2])) * moodFx('contrast')
@@ -423,7 +442,7 @@
 
     gl.uniform2f(U.uRes, canvas.width, canvas.height);
     gl.uniform1f(U.uTime, flow);
-    gl.uniform2f(U.uSeed, seed[0], seed[1]);
+    gl.uniform2f(U.uSeed, seed[0] + shift[0], seed[1] + shift[1]);
     gl.uniform1f(U.uFreq, freq);
     gl.uniform1f(U.uWarp, warp);
     gl.uniform1f(U.uContrast, contrast);
@@ -444,7 +463,7 @@
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const elapsed = now - last;
-    if (elapsed < FRAME_MS - 1) return;
+    if (elapsed < (music > 0.01 ? MUSIC_FRAME_MS : FRAME_MS) - 1) return;
     last = now;
     advance(Math.min(0.1, elapsed / 1000));
     draw();

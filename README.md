@@ -53,7 +53,9 @@ and nothing to install.
   thumbnail in `assets/img/blog/`, and set `data-bpm` to the track's tempo so
   the background pulses with it (leave `data-bpm` out for no pulse). YouTube is
   only loaded when someone presses play. If the pulse lands off the beat,
-  adjust `offset` in `MUSIC` in `background.js`.
+  adjust `offset` in `MUSIC` in `background.js`; the other `MUSIC` values set
+  how far each beat moves the pattern (`travel`), how much it morphs
+  (`surge`), and how soft the beat is (`attack`, `decay`).
 - **Mood slider:** "How's your week going?" in About. The replies are in
   `REPLIES` in `main.js`; how far it pushes the background is `MOOD` in
   `background.js`. The visitor's answer is remembered in their browser only.
