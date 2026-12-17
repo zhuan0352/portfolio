@@ -174,25 +174,41 @@
       <h2 class="title"><span class="num">04</span>Blog</h2>
 
       <!--
-        One <article class="post"> per post, newest first.
-        A video post: the thumbnail and play button show until someone clicks;
-        only then is YouTube loaded (see main.js). data-bpm makes the
-        background pulse in time while it plays.
+        One <article class="post"> per post, newest first. Copy one to add a post.
+        Pressing the cover opens the player under the post; nothing is loaded from
+        YouTube or SoundCloud before that (see main.js).
+          YouTube:    data-kind="youtube"    data-id="<the part after v= in the link>"
+          SoundCloud: data-kind="soundcloud" data-id="<track number>"
+        data-bpm (optional) makes the background pulse in time while it plays.
+        Covers are square, in assets/img/blog/.
       -->
-      <article class="post">
-        <div class="post-head">
-          <h3 class="post-title">Alive x I Could Be The One <span>(Zhuoran Remix)</span></h3>
-          <p class="post-text">I just made this mashup of Alive and I Could Be The One. Hope you enjoy!</p>
-        </div>
-
-        <div class="video" data-youtube="aFPd47QTwnw" data-bpm="128">
-          <button class="video-play" type="button" aria-label="Play Alive x I Could Be The One (Zhuoran Remix)">
-            <img src="assets/img/blog/alive-x-i-could-be-the-one.jpg" width="1280" height="720" loading="lazy" alt="">
-            <span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+      <div class="posts">
+        <article class="post" data-kind="soundcloud" data-id="2458551039">
+          <button class="post-art" type="button" aria-label="Play Trap Or Die (feat. Drake)">
+            <img src="assets/img/blog/trap-or-die.jpg" width="480" height="480" loading="lazy" alt="">
+            <span class="post-icon" aria-hidden="true"><svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><span class="bars"><i></i><i></i><i></i></span></span>
           </button>
-        </div>
-        <p class="post-link"><a href="https://www.youtube.com/watch?v=aFPd47QTwnw" target="_blank" rel="noopener">Watch on YouTube</a></p>
-      </article>
+          <div class="post-body">
+            <h3 class="post-title">Trap Or Die <span>(feat. Drake)</span></h3>
+            <p class="post-text">My latest track. Hope you enjoy!</p>
+            <p class="post-meta">Track · <a href="https://soundcloud.com/zhuoran_6/trap-or-die-feat-drake-1" target="_blank" rel="noopener">SoundCloud ↗</a></p>
+          </div>
+          <div class="post-player" hidden></div>
+        </article>
+
+        <article class="post" data-kind="youtube" data-id="aFPd47QTwnw" data-bpm="128">
+          <button class="post-art" type="button" aria-label="Play Alive x I Could Be The One (Zhuoran Remix)">
+            <img src="assets/img/blog/alive-x-i-could-be-the-one-square.jpg" width="480" height="480" loading="lazy" alt="">
+            <span class="post-icon" aria-hidden="true"><svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><span class="bars"><i></i><i></i><i></i></span></span>
+          </button>
+          <div class="post-body">
+            <h3 class="post-title">Alive x I Could Be The One <span>(Zhuoran Remix)</span></h3>
+            <p class="post-text">I just made this mashup of Alive and I Could Be The One. Hope you enjoy!</p>
+            <p class="post-meta">Mashup · <a href="https://www.youtube.com/watch?v=aFPd47QTwnw" target="_blank" rel="noopener">YouTube ↗</a></p>
+          </div>
+          <div class="post-player" hidden></div>
+        </article>
+      </div>
     </section>
 
     <!-- ───────────── Resume ───────────── -->

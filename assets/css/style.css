@@ -526,91 +526,115 @@ h3 {
 }
 
 /* ───────────── Blog ───────────── */
-.post + .post { margin-top: 4rem; }
-
-.post-title {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 500;
-  line-height: 1.3;
-}
-.post-title span { color: var(--muted); font-weight: 400; }
-
-.post-text { margin: 0.35rem 0 0; color: var(--muted); }
-
-/* Same soft backing as the project cards, so the text stays readable
-   while the background dances to the music. */
-.post-head {
-  display: inline-block;
-  max-width: 100%;
-  margin: 0 0 1rem -1rem;
-  padding: 0.75rem 1rem 0.85rem;
-  border-radius: 12px;
+/* A plain list on one soft panel: cover, title, one line, a link.
+   Pressing a cover opens its player under the post. */
+.posts {
+  padding: 0.25rem 1.25rem;
+  border-radius: 16px;
   background: rgba(var(--bg-rgb), 0.7);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
 
-/* Video: a thumbnail with a play button until clicked, then the YouTube player */
-.video {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 14px;
-  background: #120d1f;
-  box-shadow: 0 30px 50px -30px rgba(20, 18, 40, 0.6), 0 10px 20px -14px rgba(20, 18, 40, 0.35);
+.post {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  column-gap: 1.15rem;
+  align-items: center;
+  padding: 1.15rem 0;
 }
-.video iframe,
-.video > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.post + .post { border-top: 1px solid var(--rule); }
 
-.video-play {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.post-art {
+  position: relative;
+  width: 88px;
+  height: 88px;
   padding: 0;
   border: 0;
-  background: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #16131c;
   cursor: pointer;
+  box-shadow: 0 10px 20px -12px rgba(20, 18, 30, 0.55);
 }
-.video-play img {
+.post-art img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.4s ease;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.video-play:hover img { transform: scale(1.02); filter: brightness(1.08); }
+.post-art:hover img { transform: scale(1.05); }
+.post-art:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* Frosted play button, same glass as the mood slider */
-.play-icon {
+/* Small frosted disc: a play arrow, or moving bars while it plays */
+.post-icon {
   position: absolute;
   left: 50%;
   top: 50%;
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
+  width: 36px;
+  height: 36px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.16));
-  -webkit-backdrop-filter: blur(10px) saturate(1.5);
-  backdrop-filter: blur(10px) saturate(1.5);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.18));
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  backdrop-filter: blur(8px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.5);
   transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1.4);
 }
-.play-icon svg { width: 30px; height: 30px; margin-left: 4px; fill: #fff; }
-.video-play:hover .play-icon,
-.video-play:focus-visible .play-icon { transform: translate(-50%, -50%) scale(1.08); }
-.video-play:focus-visible { outline: none; }
-.video-play:focus-visible .play-icon { box-shadow: 0 0 0 3px #fff, 0 10px 30px -8px rgba(0, 0, 0, 0.5); }
+.post-art:hover .post-icon { transform: translate(-50%, -50%) scale(1.1); }
+.icon-play { width: 15px; height: 15px; margin-left: 2px; fill: #fff; }
+.bars { display: none; align-items: flex-end; gap: 2px; height: 13px; }
+.bars i {
+  width: 3px;
+  height: 100%;
+  border-radius: 1px;
+  background: #fff;
+  transform-origin: bottom;
+  animation: bars 0.9s ease-in-out infinite;
+}
+.bars i:nth-child(2) { animation-delay: -0.3s; }
+.bars i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes bars { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+.post.is-playing .icon-play { display: none; }
+.post.is-playing .bars { display: flex; }
 
-.post-link {
-  margin: 0.75rem 0 0;
+.post-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.post-title span { color: var(--muted); font-weight: 400; }
+.post-text { margin: 0.2rem 0 0; color: var(--muted); font-size: 1.0625rem; line-height: 1.45; }
+.post-meta {
+  margin: 0.4rem 0 0;
   font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.post-meta a { color: var(--accent); text-decoration: none; }
+.post-meta a:hover { text-decoration: underline; }
+
+.post-player {
+  grid-column: 1 / -1;
+  margin-top: 1rem;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.post-player.youtube { position: relative; aspect-ratio: 16 / 9; background: #120d1f; }
+.post-player.youtube > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.post-player.soundcloud iframe { display: block; width: 100%; height: 166px; border: 0; }
+
+@media (max-width: 640px) {
+  .posts { padding: 0.25rem 1rem; }
+  .post { grid-template-columns: 72px minmax(0, 1fr); column-gap: 0.9rem; }
+  .post-art { width: 72px; height: 72px; }
 }
 
 /* ───────────── Resume and footer ───────────── */
@@ -670,6 +694,7 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bars i { animation: none; transform: scaleY(0.7); }
   html { scroll-behavior: auto; }
-  .device, .stage-photo, .video-play img, .play-icon, .live .arrow, .btn, .icons a, .resume-page, .mood-reply, .mood-thumb { transition: none; }
+  .device, .stage-photo, .post-art img, .post-icon, .live .arrow, .btn, .icons a, .resume-page, .mood-reply, .mood-thumb { transition: none; }
 }

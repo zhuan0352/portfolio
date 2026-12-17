@@ -48,14 +48,16 @@ and nothing to install.
   `background.js` (its size, how much it brightens the page, how much it calms
   the pattern, and how strongly the pattern bends around it).
 - **Blog posts:** each post is one `<article class="post">` in the Blog
-  section, newest first. For a YouTube video, copy the mashup post: set
-  `data-youtube` to the video's ID (the part after `v=` in its link), put its
-  thumbnail in `assets/img/blog/`, and set `data-bpm` to the track's tempo so
-  the background pulses with it (leave `data-bpm` out for no pulse). YouTube is
-  only loaded when someone presses play. If the pulse lands off the beat,
-  adjust `offset` in `MUSIC` in `background.js`; the other `MUSIC` values set
-  how far each beat moves the pattern (`travel`), how much it morphs
-  (`surge`), and how soft the beat is (`attack`, `decay`).
+  section, newest first; copy one to add a post. Put a square cover in
+  `assets/img/blog/`. For a YouTube video use `data-kind="youtube"` and
+  `data-id` = the part after `v=` in its link; for a SoundCloud track use
+  `data-kind="soundcloud"` and `data-id` = the track number (from the track's
+  Share → Embed code, the number after `tracks/`). Add `data-bpm` with the
+  track's tempo to make the background pulse on the beat. Nothing is loaded
+  from YouTube or SoundCloud until someone presses the cover. If the pulse
+  lands off the beat, adjust `offset` in `MUSIC` in `background.js`; the other
+  `MUSIC` values set how far each beat moves the pattern (`travel`), how much
+  it morphs (`surge`), and how soft the beat is (`attack`, `decay`).
 - **Mood slider:** "How's your week going?" in About. The replies are in
   `REPLIES` in `main.js`; how far it pushes the background is `MOOD` in
   `background.js`. The visitor's answer is remembered in their browser only.

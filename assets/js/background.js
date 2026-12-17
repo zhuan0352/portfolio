@@ -413,7 +413,7 @@
 
   // Strength of the current beat, 0 to 1: eases in, then fades smoothly.
   function beatPulse() {
-    if (music < 0.002) return 0;
+    if (music < 0.002 || !musicBpm) return 0;
     const t = musicTime + (musicOn ? (performance.now() - musicStamp) / 1000 : 0) - MUSIC.offset;
     const beats = (t * musicBpm) / 60;
     const p = beats - Math.floor(beats);
@@ -511,7 +511,28 @@
     if (document.hidden) stop(); else if (!paused) start();
   });
 
-  const relayout = () => { measure(); if (paused) draw(); };
+  // While paused nothing animates, but each section should still show its own
+  // look: jump straight to the look for where the page is scrolled.
+  function snapToScroll() {
+    const { out, index } = target();
+    cur = out;
+    stepA = { cell: presets[index].cell, levels: presets[index].levels };
+    stepB = stepA;
+    fading = false;
+    if (index !== section) {
+      section = index;
+      if (themeMeta) themeMeta.setAttribute('content', presets[index].pageHex);
+    }
+    draw();
+  }
+  let snapQueued = false;
+  window.addEventListener('scroll', () => {
+    if (!paused || snapQueued) return;
+    snapQueued = true;
+    requestAnimationFrame(() => { snapQueued = false; if (paused) snapToScroll(); });
+  }, { passive: true });
+
+  const relayout = () => { measure(); if (paused) snapToScroll(); };
   window.addEventListener('resize', relayout);
   window.addEventListener('load', relayout);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
@@ -553,7 +574,7 @@
     // { playing, bpm, time }: time is the video's position in seconds right now.
     setMusic({ playing, bpm, time } = {}) {
       musicOn = !!playing;
-      if (bpm) musicBpm = bpm;
+      if (bpm !== undefined) musicBpm = Number(bpm) || 0;   // 0: no beat pulse, just livelier
       if (typeof time === 'number') { musicTime = time; musicStamp = performance.now(); }
     },
   };

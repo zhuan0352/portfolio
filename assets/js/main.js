@@ -138,76 +138,140 @@
   });
 })();
 
-// Blog videos. Until someone clicks play, the post shows only a thumbnail
-// stored on this site, so YouTube is not contacted at all. On click, the
-// YouTube player (privacy-enhanced, no cookies before playing) replaces it.
-// While it plays, the background pulses at the video's data-bpm.
+// Blog posts with music: YouTube videos and SoundCloud tracks.
+// Until someone presses a cover, only the cover image (stored on this site)
+// is shown, so YouTube and SoundCloud are not contacted at all. Pressing it
+// opens the player under the post and starts it; after that the cover works
+// as a play/pause button. One post plays at a time. While one plays, the
+// background moves with it, pulsing on the beat if the post has data-bpm.
 (() => {
   'use strict';
 
-  const boxes = [...document.querySelectorAll('.video[data-youtube]')];
-  if (!boxes.length) return;
+  const posts = [...document.querySelectorAll('.post[data-kind]')];
+  if (!posts.length) return;
 
-  let apiReady = null;
-  function loadApi() {
-    if (apiReady) return apiReady;
-    apiReady = new Promise((resolve, reject) => {
-      if (window.YT && window.YT.Player) { resolve(window.YT); return; }
-      const previous = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => { if (previous) previous(); resolve(window.YT); };
-      const tag = document.createElement('script');
-      tag.src = 'https://www.youtube.com/iframe_api';
-      tag.onerror = reject;
-      document.head.appendChild(tag);
-    });
-    return apiReady;
+  const scripts = {};
+  function loadScript(src, ready) {
+    if (!scripts[src]) {
+      scripts[src] = new Promise((resolve, reject) => {
+        const done = ready();
+        if (done) { resolve(done); return; }
+        const tag = document.createElement('script');
+        tag.src = src;
+        tag.onerror = reject;
+        if (src.includes('youtube')) {
+          const previous = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => { if (previous) previous(); resolve(ready()); };
+        } else {
+          tag.onload = () => resolve(ready());
+        }
+        document.head.appendChild(tag);
+      });
+    }
+    return scripts[src];
   }
+  const youtubeApi = () => loadScript('https://www.youtube.com/iframe_api', () => window.YT && window.YT.Player && window.YT);
+  const soundcloudApi = () => loadScript('https://w.soundcloud.com/player/api.js', () => window.SC && window.SC.Widget && window.SC);
 
   const bg = () => window.livingBackground;
-  let current = null;   // the player whose music is driving the background
+  let active = null;   // the post whose music is driving the background
 
-  boxes.forEach((box) => {
-    const id = box.dataset.youtube;
-    const bpm = Number(box.dataset.bpm) || 0;
-    const button = box.querySelector('.video-play');
-    if (!button) return;
+  function syncBackground(post) {
+    if (active !== post || !bg()) return;
+    bg().setMusic({ playing: true, bpm: Number(post.dataset.bpm) || 0, time: post.ctrl.time() });
+  }
 
-    button.addEventListener('click', () => {
+  function onState(post, playing) {
+    const art = post.querySelector('.post-art');
+    const title = post.querySelector('.post-title').textContent.trim();
+    post.classList.toggle('is-playing', playing);
+    if (art) art.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${title}`);
+    clearInterval(post.timer);
+    if (playing) {
+      if (active && active !== post && active.ctrl) active.ctrl.pause();
+      active = post;
+      syncBackground(post);
+      // Re-sync with the player's clock now and then, so seeking or buffering
+      // never leaves the pulse off the beat for long.
+      post.timer = setInterval(() => syncBackground(post), 2000);
+    } else if (active === post) {
+      if (bg()) bg().setMusic({ playing: false });
+      active = null;
+    }
+  }
+
+  function openYouTube(post, box) {
+    return youtubeApi().then((YT) => {
+      box.classList.add('youtube');
       const slot = document.createElement('div');
       box.appendChild(slot);
-      button.disabled = true;
-
-      loadApi().then((YT) => {
-        let timer = 0;
-        const report = (player, playing) => {
-          if (!bpm || !bg()) return;
-          if (playing) current = player;
-          if (current !== player) return;
-          bg().setMusic({ playing, bpm, time: player.getCurrentTime() });
-        };
-
-        const player = new YT.Player(slot, {
-          host: 'https://www.youtube-nocookie.com',
-          videoId: id,
-          playerVars: { autoplay: 1, rel: 0, playsinline: 1, origin: location.origin },
-          events: {
-            onReady: (e) => { button.remove(); e.target.playVideo(); },
-            onStateChange: (e) => {
-              const playing = e.data === YT.PlayerState.PLAYING;
-              report(player, playing);
-              clearInterval(timer);
-              // Re-sync with the video's clock now and then, so seeking or
-              // buffering never leaves the pulse off the beat for long.
-              if (playing) timer = setInterval(() => report(player, true), 2000);
-            },
+      let playing = false;
+      const player = new YT.Player(slot, {
+        host: 'https://www.youtube-nocookie.com',
+        videoId: post.dataset.id,
+        playerVars: { autoplay: 1, rel: 0, playsinline: 1, origin: location.origin },
+        events: {
+          onReady: (e) => e.target.playVideo(),
+          onStateChange: (e) => {
+            playing = e.data === YT.PlayerState.PLAYING;
+            onState(post, playing);
           },
-        });
-      }).catch(() => {
-        // YouTube could not be reached: open the video there instead.
-        window.open(`https://www.youtube.com/watch?v=${id}`, '_blank', 'noopener');
-        slot.remove();
-        button.disabled = false;
+        },
       });
+      return {
+        toggle: () => (playing ? player.pauseVideo() : player.playVideo()),
+        pause: () => player.pauseVideo(),
+        time: () => player.getCurrentTime(),
+      };
+    });
+  }
+
+  function openSoundCloud(post, box) {
+    return soundcloudApi().then((SC) => {
+      box.classList.add('soundcloud');
+      const track = encodeURIComponent(`https://api.soundcloud.com/tracks/${post.dataset.id}`);
+      const iframe = document.createElement('iframe');
+      iframe.title = post.querySelector('.post-title').textContent.trim();
+      iframe.allow = 'autoplay; encrypted-media';
+      iframe.src = 'https://w.soundcloud.com/player/?url=' + track +
+        '&auto_play=true&visual=false&show_artwork=false&hide_related=true' +
+        '&show_comments=false&show_reposts=false&show_teaser=false&color=%234c80b8';
+      box.appendChild(iframe);
+      const widget = SC.Widget(iframe);
+      let position = 0;   // ms, kept fresh by the widget's progress events
+      const E = SC.Widget.Events;
+      widget.bind(E.READY, () => widget.play());
+      widget.bind(E.PLAY_PROGRESS, (e) => { position = e.currentPosition; });
+      widget.bind(E.PLAY, () => onState(post, true));
+      widget.bind(E.PAUSE, () => onState(post, false));
+      widget.bind(E.FINISH, () => onState(post, false));
+      return {
+        toggle: () => widget.toggle(),
+        pause: () => widget.pause(),
+        time: () => position / 1000,
+      };
+    });
+  }
+
+  posts.forEach((post) => {
+    const art = post.querySelector('.post-art');
+    const box = post.querySelector('.post-player');
+    if (!art || !box) return;
+
+    art.addEventListener('click', () => {
+      if (post.ctrl) { post.ctrl.toggle(); return; }
+      if (post.opening) return;
+      post.opening = true;
+      box.hidden = false;
+      const open = post.dataset.kind === 'youtube' ? openYouTube : openSoundCloud;
+      open(post, box).then((ctrl) => {
+        post.ctrl = ctrl;
+      }).catch(() => {
+        // The player could not be loaded: open the post's own link instead.
+        box.hidden = true;
+        const link = post.querySelector('.post-meta a');
+        if (link) window.open(link.href, '_blank', 'noopener');
+      }).finally(() => { post.opening = false; });
     });
   });
 })();
