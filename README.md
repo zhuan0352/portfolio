@@ -1,6 +1,6 @@
 # Personal website
 
-A one-page personal site (About, Experience, Projects, Blog, Resume) with a live,
+A one-page personal site (About, Experience, Projects, Beyond Code, Resume) with a live,
 self-changing noise background. Plain HTML, CSS and JavaScript: no build step
 and nothing to install.
 
@@ -47,8 +47,8 @@ and nothing to install.
 - **Cursor lamp:** the glow that follows the cursor is set by `LAMP` in
   `background.js` (its size, how much it brightens the page, how much it calms
   the pattern, and how strongly the pattern bends around it).
-- **Blog posts:** each post is one `<article class="post">` in the Blog
-  section, newest first; copy one to add a post. Put a square cover in
+- **Music posts:** each post is one `<article class="post">` in the Beyond
+  Code section, newest first; copy one to add a post. Put a square cover in
   `assets/img/blog/`. For a YouTube video use `data-kind="youtube"` and
   `data-id` = the part after `v=` in its link; for a SoundCloud track use
   `data-kind="soundcloud"` and `data-id` = the track number (from the track's

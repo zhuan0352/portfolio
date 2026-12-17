@@ -136,6 +136,7 @@ a:hover { color: var(--accent); }
 }
 
 .nav nav a {
+  white-space: nowrap;
   color: var(--muted);
   padding: 0.35rem 0;
   border-bottom: 1px solid transparent;
@@ -525,7 +526,9 @@ h3 {
   padding: 0.1rem 0.45rem;
 }
 
-/* ───────────── Blog ───────────── */
+/* ───────────── Beyond Code (music posts) ───────────── */
+.section-intro { margin: -1.25rem 0 1.5rem; color: var(--muted); }
+
 /* A plain list on one soft panel: cover, title, one line, a link.
    Pressing a cover opens its player under the post. */
 .posts {
@@ -691,6 +694,12 @@ h3 {
 @media (max-width: 540px) {
   .nav-name { display: none; }
   .nav nav { margin-right: auto; }
+}
+
+/* Five links have to fit beside the pause button on a phone. */
+@media (max-width: 420px) {
+  .nav-inner { gap: 0.5rem; }
+  .nav nav { gap: 0.6rem; letter-spacing: 0.01em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
