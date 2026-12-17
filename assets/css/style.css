@@ -3,8 +3,8 @@
    (The background pattern colours live in assets/js/background.js.)
    ───────────────────────────────────────────── */
 :root {
-  --bg: #f3dfbf;                     /* the About colour; background.js keeps these two in step */
-  --bg-rgb: 243, 223, 191;           /* with the section being read */
+  --bg: #cfeac8;                     /* the About colour; background.js keeps these two in step */
+  --bg-rgb: 207, 234, 200;           /* with the section being read */
   --ink: #23211e;
   --muted: #58534a;
   --faint: #757067;
