@@ -200,6 +200,24 @@
     }
   }
 
+  // Shown in the panel when a player can't play the post on this device.
+  function showFallback(post, box) {
+    const link = post.querySelector('.post-meta a');
+    const note = document.createElement('div');
+    note.className = 'player-fallback';
+    note.innerHTML = '<p>This one can’t play here on your device.</p>';
+    if (link) {
+      const a = document.createElement('a');
+      a.className = 'btn';
+      a.href = link.href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = `Watch on ${link.textContent.replace('↗', '').trim()} ↗`;
+      note.appendChild(a);
+    }
+    box.replaceChildren(note);
+  }
+
   function openYouTube(post, box) {
     return youtubeApi().then((YT) => {
       box.classList.add('youtube');
@@ -207,7 +225,6 @@
       box.appendChild(slot);
       let playing = false;
       const player = new YT.Player(slot, {
-        host: 'https://www.youtube-nocookie.com',
         videoId: post.dataset.id,
         playerVars: { autoplay: 1, rel: 0, playsinline: 1, origin: location.origin },
         events: {
@@ -215,6 +232,13 @@
           onStateChange: (e) => {
             playing = e.data === YT.PlayerState.PLAYING;
             onState(post, playing);
+          },
+          // YouTube refused to play it here (for example, a music rights
+          // claim that blocks playback on other sites on some devices).
+          onError: () => {
+            playing = false;
+            onState(post, false);
+            showFallback(post, box);
           },
         },
       });
