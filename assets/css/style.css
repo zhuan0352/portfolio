@@ -7,15 +7,30 @@
   --bg-rgb: 207, 234, 200;           /* with the section being read */
   --ink: #23211e;
   --muted: #58534a;
-  --faint: #757067;
-  --accent: #9c5234;
+  --faint: #625d55;                  /* 4.7:1 or better on every section colour */
+  --accent: #8a4628;                 /* links only; 5.1:1 or better */
   --rule: rgba(35, 33, 30, 0.16);
   --card: rgba(255, 255, 255, 0.5);
 
   --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  color-scheme: light;
+  color-scheme: light dark;
+}
+
+/* Dark mode follows the visitor's system setting. Section colours for it are
+   pageDark and tintDark in assets/js/background.js. All text passes 4.5:1. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #13201a;
+    --bg-rgb: 19, 32, 26;
+    --ink: #ece7dc;
+    --muted: #bcb5a7;
+    --faint: #a39c8e;
+    --accent: #e5a27f;
+    --rule: rgba(236, 231, 220, 0.16);
+    --card: rgba(255, 255, 255, 0.06);
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -89,24 +104,25 @@ a:hover { color: var(--accent); }
 }
 
 /* ───────────── Navigation ───────────── */
+/* The bar has no edge of its own: it takes the page's current colour, lets the
+   pattern show through softly, and fades out below. The colour sits on the bar
+   itself because Safari on iPhone tints the top of the screen from it. */
 .nav {
   position: sticky;
   top: 0;
   z-index: 10;
-}
-
-/* The bar has no edge of its own: it takes the page's current colour, lets the
-   pattern show through softly, and fades out at the bottom. */
-.nav::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 -1.5rem 0;
-  z-index: -1;
-  background: rgba(var(--bg-rgb), 0.74);
+  background-color: rgba(var(--bg-rgb), 0.74);
   -webkit-backdrop-filter: blur(7px);
   backdrop-filter: blur(7px);
-  -webkit-mask-image: linear-gradient(#000 58%, transparent);
-  mask-image: linear-gradient(#000 58%, transparent);
+}
+.nav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 1.25rem;
+  background: linear-gradient(rgba(var(--bg-rgb), 0.74), rgba(var(--bg-rgb), 0));
   pointer-events: none;
 }
 
@@ -148,6 +164,7 @@ a:hover { color: var(--accent); }
 }
 
 .bg-toggle {
+  position: relative;
   display: grid;
   place-items: center;
   width: 1.9rem;
@@ -167,6 +184,8 @@ a:hover { color: var(--accent); }
 .bg-toggle[aria-pressed="true"] .icon-play { display: block; }
 .bg-toggle[aria-pressed="true"] .icon-pause { display: none; }
 .no-webgl .bg-toggle { display: none; }
+/* A 44 px tap area around the 30 px button */
+.bg-toggle::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
 
 /* ───────────── About ───────────── */
 .hero { padding-top: 7rem; }
@@ -191,14 +210,17 @@ h1 {
 .intro + .intro { margin-top: 1rem; }
 
 /* Icon-only contact links */
+/* Each icon has a 44 px tap area; the padding is offset so the icons sit
+   where they did, 24 px apart. */
 .icons {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  margin: 2.25rem 0 0;
+  gap: calc(1.5rem - 2 * 8.5px);
+  margin: calc(2.25rem - 8.5px) 0 0 -8.5px;
 }
 .icons a {
   display: block;
+  padding: 8.5px;
   color: var(--ink);
   text-decoration: none;
   transition: color 0.2s ease, transform 0.2s ease;
@@ -224,6 +246,7 @@ h1 {
 }
 
 .mood-track {
+  --track: rgba(255, 255, 255, 0.5);
   position: absolute;
   left: 0;
   right: 0;
@@ -231,7 +254,7 @@ h1 {
   height: 8px;
   border-radius: 999px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--track);
   box-shadow: inset 0 1px 2px rgba(35, 33, 30, 0.14);
 }
 .mood-fill {
@@ -241,7 +264,8 @@ h1 {
   background: var(--mood-fill);
 }
 
-/* The frosted glass pill */
+/* The thumb: a plain white pill at rest. While it is being dragged it turns
+   to frosted glass and grows, so the fill shows through (as sliders do on iOS). */
 .mood-thumb {
   position: absolute;
   top: 0;
@@ -249,20 +273,23 @@ h1 {
   width: var(--thumb-w);
   height: var(--thumb-h);
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.34));
-  -webkit-backdrop-filter: blur(2px) saturate(1.6);
-  backdrop-filter: blur(2px) saturate(1.6);
+  background: #fff;
   border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    0 6px 16px -4px rgba(35, 33, 30, 0.28),
-    0 1px 3px rgba(35, 33, 30, 0.16),
-    inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -3px 6px rgba(35, 33, 30, 0.07);
+  box-shadow: 0 3px 8px -2px rgba(35, 33, 30, 0.3), 0 1px 2px rgba(35, 33, 30, 0.18);
   pointer-events: none;
-  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.4, 1.4), box-shadow 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.4, 1.4), background-color 0.2s ease, box-shadow 0.2s ease;
 }
 .mood-slider:has(input:active) .mood-thumb,
-.mood-slider.dragging .mood-thumb { transform: scale(1.1); }
+.mood-slider.dragging .mood-thumb {
+  transform: scale(1.35);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.25));
+  -webkit-backdrop-filter: blur(2px) saturate(1.6);
+  backdrop-filter: blur(2px) saturate(1.6);
+  box-shadow:
+    0 8px 18px -4px rgba(35, 33, 30, 0.3),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 6px rgba(35, 33, 30, 0.07);
+}
 .mood-slider:has(input:focus-visible) .mood-thumb {
   box-shadow:
     0 0 0 3px rgba(var(--bg-rgb), 0.9),
@@ -270,21 +297,22 @@ h1 {
     0 6px 16px -4px rgba(35, 33, 30, 0.28);
 }
 
+/* The real slider is 44 px tall so it is easy to grab, centred on the track. */
 .mood input {
   -webkit-appearance: none;
   appearance: none;
   position: absolute;
   left: 0;
-  top: 0;
+  top: calc((var(--thumb-h) - 44px) / 2);
   width: 100%;
-  height: var(--thumb-h);
+  height: 44px;
   margin: 0;
   opacity: 0;
   cursor: grab;
 }
 .mood input:active { cursor: grabbing; }
-.mood input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--thumb-w); height: var(--thumb-h); }
-.mood input::-moz-range-thumb { width: var(--thumb-w); height: var(--thumb-h); border: 0; }
+.mood input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--thumb-w); height: 44px; }
+.mood input::-moz-range-thumb { width: var(--thumb-w); height: 44px; border: 0; }
 
 .mood-reply {
   min-height: 1.7em;
@@ -343,26 +371,17 @@ h3 {
   color: var(--muted);
 }
 
-.entry-org { margin: 0.1rem 0 0; color: var(--accent); font-size: 1.0625rem; }
+.entry-org { margin: 0.1rem 0 0; color: var(--ink); font-size: 1.0625rem; }
 .entry-note { margin: 0.15rem 0 0; color: var(--muted); font-size: 1.0625rem; }
 
 /* ───────────── Section titles ───────────── */
 .title {
-  display: flex;
-  align-items: baseline;
-  gap: 0.9rem;
   margin: 0 0 2.25rem;
   font-size: 2.1rem;
   font-weight: 400;
   letter-spacing: -0.01em;
 }
 
-.num {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  color: var(--accent);
-}
 
 /* ───────────── Projects ───────────── */
 /* The grid is wider than the text column so the screenshots have room. */
@@ -541,7 +560,7 @@ h3 {
 
 .post {
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
+  grid-template-columns: 88px minmax(0, 1fr) auto;
   column-gap: 1.15rem;
   align-items: center;
   padding: 1.15rem 0;
@@ -624,19 +643,51 @@ h3 {
 .post-meta a { color: var(--accent); text-decoration: none; }
 .post-meta a:hover { text-decoration: underline; }
 
-.post-player {
+/* The player panel slides open under the post and closes again with the
+   chevron button beside the title. */
+.post-drawer {
   grid-column: 1 / -1;
-  margin-top: 1rem;
+  display: grid;
+  overflow: hidden;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.post.is-open .post-drawer { grid-template-rows: 1fr; }
+.post-player {
+  min-height: 0;
   overflow: hidden;
   border-radius: 12px;
+  transition: margin-top 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+.post.is-open .post-player { margin-top: 1rem; }
+
+.post-collapse {
+  position: relative;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.post:not(.is-open) .post-collapse { display: none; }
+.post-collapse::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
+.post-collapse svg { width: 14px; height: 14px; }
+.post-collapse:hover { color: var(--ink); border-color: var(--faint); }
+
 .post-player.youtube { position: relative; aspect-ratio: 16 / 9; background: #120d1f; }
 .post-player.youtube > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .post-player.soundcloud iframe { display: block; width: 100%; height: 166px; border: 0; }
 
 @media (max-width: 640px) {
   .posts { padding: 0.25rem 1rem; }
-  .post { grid-template-columns: 72px minmax(0, 1fr); column-gap: 0.9rem; }
+  .post { grid-template-columns: 72px minmax(0, 1fr) auto; column-gap: 0.9rem; }
   .post-art { width: 72px; height: 72px; }
 }
 
@@ -687,7 +738,7 @@ h3 {
   .projects { grid-template-columns: 1fr; gap: 2.5rem; }
   .project-head { flex-direction: column; gap: 0.2rem; }
   .nav-inner { gap: 0.75rem; }
-  .nav nav { gap: 0.75rem; font-size: 0.625rem; letter-spacing: 0.04em; }
+  .nav nav { gap: 0.75rem; font-size: 0.6875rem; letter-spacing: 0.03em; }
   .entry-head { flex-direction: column; gap: 0.1rem; }
 }
 
@@ -696,14 +747,74 @@ h3 {
   .nav nav { margin-right: auto; }
 }
 
+.nav-short { display: none; }
+
 /* Five links have to fit beside the pause button on a phone. */
 @media (max-width: 420px) {
   .nav-inner { gap: 0.5rem; }
   .nav nav { gap: 0.6rem; letter-spacing: 0.01em; }
+  .nav-long { display: none; }
+  .nav-short { display: inline; }
+}
+
+/* Dark mode details the colour variables don't cover */
+@media (prefers-color-scheme: dark) {
+  .mood-track { --track: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4); }
+  .stage { background:
+      radial-gradient(120% 90% at 25% 15%, rgba(255, 255, 255, 0.10), transparent 60%),
+      linear-gradient(155deg, rgba(255, 255, 255, 0.04), color-mix(in srgb, var(--tint, #444) 30%, transparent)); }
+  .stage { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+  .tablet { background: #2a2c30; }
+  .resume-page { filter: brightness(0.9); }
+  .stage-photo { filter: brightness(0.82); }
+  ::selection { color: #13201a; }
+}
+
+/* Reduce Transparency: solid surfaces instead of see-through and blurred ones. */
+@media (prefers-reduced-transparency: reduce) {
+  .nav { background-color: rgb(var(--bg-rgb)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nav::after { background: linear-gradient(rgb(var(--bg-rgb)), rgba(var(--bg-rgb), 0)); }
+  .project-text, .posts {
+    background: rgb(var(--bg-rgb));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .post-icon,
+  .mood-slider:has(input:active) .mood-thumb,
+  .mood-slider.dragging .mood-thumb {
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .post-icon .icon-play { fill: #23211e; }
+  .post-icon .bars i { background: #23211e; }
+}
+
+/* Increase Contrast: darker text, firmer lines and fully solid panels.
+   (background.js also calms the pattern behind the text further.) */
+@media (prefers-contrast: more) {
+  :root {
+    --muted: #3d3a34;
+    --faint: #47433c;
+    --accent: #6d3519;
+    --rule: rgba(35, 33, 30, 0.4);
+  }
+  .nav { background-color: rgb(var(--bg-rgb)); }
+  .project-text, .posts { background: rgb(var(--bg-rgb)); }
+  .tags span, .post + .post { border-color: var(--rule); }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f6f2ea;
+    --muted: #d8d2c6;
+    --faint: #c6bfb2;
+    --accent: #f2bc9c;
+    --rule: rgba(236, 231, 220, 0.4);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bars i { animation: none; transform: scaleY(0.7); }
   html { scroll-behavior: auto; }
-  .device, .stage-photo, .post-art img, .post-icon, .live .arrow, .btn, .icons a, .resume-page, .mood-reply, .mood-thumb { transition: none; }
+  .device, .stage-photo, .post-art img, .post-icon, .post-drawer, .post-player, .post-collapse, .live .arrow, .btn, .icons a, .resume-page, .mood-reply, .mood-thumb { transition: none; }
 }

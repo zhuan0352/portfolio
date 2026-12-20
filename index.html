@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zhuoran Liu</title>
   <meta name="description" content="Zhuoran Liu — a software engineer who enjoys turning ideas into practical applications.">
-  <meta name="theme-color" content="#cfeac8">
+  <meta name="theme-color" content="#cfeac8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13201a" media="(prefers-color-scheme: dark)">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=d4f7f79551">
 </head>
 <body>
   <canvas id="bg" aria-hidden="true"></canvas>
@@ -21,7 +22,7 @@
       <a class="nav-name" href="#top">Zhuoran Liu</a>
       <nav aria-label="Sections">
         <a href="#about">About</a>
-        <a href="#experience">Experience</a>
+        <a href="#experience"><span class="nav-long">Experience</span><span class="nav-short">Work</span></a>
         <a href="#projects">Projects</a>
         <a href="#beyond-code">Beyond Code</a>
         <a href="#resume">Resume</a>
@@ -80,7 +81,7 @@
 
     <!-- ───────────── Experience ───────────── -->
     <section id="experience" data-bg="experience">
-      <h2 class="title"><span class="num">02</span>Experience</h2>
+      <h2 class="title">Experience</h2>
       <ul class="entries">
         <!-- To add a job, copy one <li> block. -->
         <li>
@@ -98,7 +99,7 @@
 
     <!-- ───────────── Projects ───────────── -->
     <section id="projects" data-bg="projects">
-      <h2 class="title"><span class="num">03</span>Projects</h2>
+      <h2 class="title">Projects</h2>
 
       <!--
         Each project is one <a class="project"> block; the whole card opens the live app.
@@ -175,7 +176,7 @@
 
     <!-- ───────────── Beyond Code ───────────── -->
     <section id="beyond-code" data-bg="blog">
-      <h2 class="title"><span class="num">04</span>Beyond Code</h2>
+      <h2 class="title">Beyond Code</h2>
       <p class="section-intro">Mashups and remixes I make when I’m not coding</p>
 
       <!--
@@ -198,7 +199,10 @@
             <p class="post-text">Turn up the 808s and let Drake cook!</p>
             <p class="post-meta">Track · <a href="https://soundcloud.com/zhuoran_6/trap-or-die-feat-drake-1" target="_blank" rel="noopener">SoundCloud ↗</a></p>
           </div>
-          <div class="post-player" hidden></div>
+          <button class="post-collapse" type="button" aria-label="Hide player" title="Hide player" aria-expanded="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10 8 5.5l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="post-drawer"><div class="post-player"></div></div>
         </article>
 
         <article class="post" data-kind="youtube" data-id="aFPd47QTwnw" data-bpm="128">
@@ -211,14 +215,17 @@
             <p class="post-text">I just made this mashup of Alive and I Could Be The One. Hope you enjoy!</p>
             <p class="post-meta">Mashup · <a href="https://www.youtube.com/watch?v=aFPd47QTwnw" target="_blank" rel="noopener">YouTube ↗</a></p>
           </div>
-          <div class="post-player" hidden></div>
+          <button class="post-collapse" type="button" aria-label="Hide player" title="Hide player" aria-expanded="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10 8 5.5l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="post-drawer"><div class="post-player"></div></div>
         </article>
       </div>
     </section>
 
     <!-- ───────────── Resume ───────────── -->
     <section id="resume" data-bg="resume" class="last">
-      <h2 class="title"><span class="num">05</span>Resume</h2>
+      <h2 class="title">Resume</h2>
 
       <p class="buttons">
         <a class="btn" href="assets/files/Zhuoran-Liu-Resume.pdf" download>
@@ -241,7 +248,22 @@
     </div>
   </footer>
 
-  <script src="assets/js/background.js" defer></script>
-  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/background.js?v=e19b95ab2f" defer></script>
+  <script src="assets/js/main.js?v=bf19301173" defer></script>
+
+  <!--
+    Cloudflare Web Analytics: a private view count, seen only in your
+    Cloudflare dashboard (no cookies). It loads only on the live site, so
+    testing on your own computer isn't counted.
+  -->
+  <script>
+    if (/^(www\.)?zhuoran6\.com$/.test(location.hostname)) {
+      const beacon = document.createElement('script');
+      beacon.type = 'module';
+      beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      beacon.setAttribute('data-cf-beacon', '{"token": "bd36ee4e54f047299cd9b420f397b6cf"}');
+      document.body.appendChild(beacon);
+    }
+  </script>
 </body>
 </html>

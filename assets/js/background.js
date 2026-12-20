@@ -33,12 +33,13 @@
   // speed    how fast the field flows
   // page     colour of the page in that section
   // tint     colour of the pattern (a deeper shade of the page colour works best)
+  // pageDark, tintDark  the same two colours in dark mode
   const PRESETS = {
-    about:      { freq: 1.00, warp: 0.85, levels: 5, cell: 2, contrast: 0.90, lines: 0.00, speed: 0.700, page: '#cfeac8', tint: '#4c9c49' },
-    experience: { freq: 1.00, warp: 0.85, levels: 4, cell: 3, contrast: 0.90, lines: 0.00, speed: 0.300, page: '#cfeac8', tint: '#4c9c49' },
-    blog:       { freq: 0.85, warp: 1.25, levels: 8, cell: 2, contrast: 1.00, lines: 1.00, speed: 0.026, page: '#cfe1f1', tint: '#4c80b8' },
-    projects:   { freq: 1.25, warp: 0.60, levels: 4, cell: 6, contrast: 0.90, lines: 0.00, speed: 0.022, page: '#e1d7f3', tint: '#8163c4' },
-    resume:     { freq: 0.45, warp: 0.50, levels: 3, cell: 3, contrast: 0.75, lines: 0.00, speed: 0.016, page: '#f6dad0', tint: '#d47258' },
+    about:      { freq: 1.00, warp: 0.85, levels: 5, cell: 2, contrast: 0.90, lines: 0.00, speed: 0.700, page: '#cfeac8', tint: '#4c9c49', pageDark: '#13201a', tintDark: '#5a9a60' },
+    experience: { freq: 1.00, warp: 0.85, levels: 4, cell: 3, contrast: 0.90, lines: 0.00, speed: 0.300, page: '#cfeac8', tint: '#4c9c49', pageDark: '#13201a', tintDark: '#5a9a60' },
+    blog:       { freq: 0.85, warp: 1.25, levels: 8, cell: 2, contrast: 1.00, lines: 1.00, speed: 0.026, page: '#cfe1f1', tint: '#4c80b8', pageDark: '#101a25', tintDark: '#5684bb' },
+    projects:   { freq: 1.25, warp: 0.60, levels: 4, cell: 6, contrast: 0.90, lines: 0.00, speed: 0.022, page: '#e1d7f3', tint: '#8163c4', pageDark: '#1a1626', tintDark: '#8670c2' },
+    resume:     { freq: 0.45, warp: 0.50, levels: 3, cell: 3, contrast: 0.75, lines: 0.00, speed: 0.016, page: '#f6dad0', tint: '#d47258', pageDark: '#231714', tintDark: '#bd7058' },
   };
 
   // The lamp that follows the cursor.
@@ -72,7 +73,9 @@
     offset: 0,       // seconds: shift this if the pulse lands off the beat
   };
 
-  const TEXT_VEIL = 0.55;          // pattern strength behind the text column (0 to 1)
+  // Pattern strength behind the text column (0 to 1); quieter still for people
+  // who turn on Increase Contrast.
+  const TEXT_VEIL = window.matchMedia('(prefers-contrast: more)').matches ? 0.2 : 0.55;
   const MAX_DPR = 1.5;             // caps resolution to keep laptops and phones cool
   const FRAME_MS = 1000 / 30;      // the motion is slow, 30 fps is plenty
   const MUSIC_FRAME_MS = 1000 / 60; // while music plays, so each beat moves smoothly
@@ -81,7 +84,8 @@
   const canvas = document.getElementById('bg');
   const toggle = document.getElementById('bg-toggle');
   const column = document.querySelector('main');
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const themeMetas = [...document.querySelectorAll('meta[name="theme-color"]')];
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
   const sections = [...document.querySelectorAll('[data-bg]')].filter((el) => PRESETS[el.dataset.bg]);
   if (!canvas || !sections.length) return;
 
@@ -256,10 +260,16 @@
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
   const SMOOTH_KEYS = ['freq', 'warp', 'contrast', 'lines', 'speed'];
-  const presets = sections.map((el) => {
-    const p = PRESETS[el.dataset.bg];
-    return { ...p, pageHex: p.page, page: hex(p.page), tint: hex(p.tint), cell: Math.max(1, Math.round(p.cell)), levels: Math.max(2, Math.round(p.levels)) };
-  });
+  function buildPresets() {
+    const dark = darkQuery.matches;
+    return sections.map((el) => {
+      const p = PRESETS[el.dataset.bg];
+      const page = dark && p.pageDark ? p.pageDark : p.page;
+      const tint = dark && p.tintDark ? p.tintDark : p.tint;
+      return { ...p, pageHex: page, page: hex(page), tint: hex(tint), cell: Math.max(1, Math.round(p.cell)), levels: Math.max(2, Math.round(p.levels)) };
+    });
+  }
+  let presets = buildPresets();
 
   /* ───────────── State ───────────── */
 
@@ -358,7 +368,7 @@
     // Keep the browser's own chrome colour in step with the section.
     if (index !== section) {
       section = index;
-      if (themeMeta) themeMeta.setAttribute('content', presets[index].pageHex);
+      themeMetas.forEach((m) => m.setAttribute('content', presets[index].pageHex));
     }
 
     // Dot size and band count cannot change smoothly, so two patterns cross-fade.
@@ -521,7 +531,7 @@
     fading = false;
     if (index !== section) {
       section = index;
-      if (themeMeta) themeMeta.setAttribute('content', presets[index].pageHex);
+      themeMetas.forEach((m) => m.setAttribute('content', presets[index].pageHex));
     }
     draw();
   }
@@ -533,6 +543,13 @@
   }, { passive: true });
 
   const relayout = () => { measure(); if (paused) snapToScroll(); };
+
+  // Light/dark switched while the page is open: swap the colours at once.
+  darkQuery.addEventListener('change', () => {
+    presets = buildPresets();
+    section = -1;
+    snapToScroll();
+  });
   window.addEventListener('resize', relayout);
   window.addEventListener('load', relayout);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);

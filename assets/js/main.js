@@ -220,6 +220,7 @@
       });
       return {
         toggle: () => (playing ? player.pauseVideo() : player.playVideo()),
+        play: () => player.playVideo(),
         pause: () => player.pauseVideo(),
         time: () => player.getCurrentTime(),
       };
@@ -247,28 +248,53 @@
       widget.bind(E.FINISH, () => onState(post, false));
       return {
         toggle: () => widget.toggle(),
+        play: () => widget.play(),
         pause: () => widget.pause(),
         time: () => position / 1000,
       };
     });
   }
 
+  // Open or close a post's player panel. Closing also pauses it, so nothing
+  // keeps playing out of sight; pressing the cover opens it again.
+  function setOpen(post, open) {
+    post.classList.toggle('is-open', open);
+    const drawer = post.querySelector('.post-drawer');
+    if (drawer) drawer.inert = !open;
+    const hide = post.querySelector('.post-collapse');
+    if (hide) hide.setAttribute('aria-expanded', String(open));
+  }
+
   posts.forEach((post) => {
     const art = post.querySelector('.post-art');
     const box = post.querySelector('.post-player');
+    const hide = post.querySelector('.post-collapse');
     if (!art || !box) return;
+    setOpen(post, false);
+
+    if (hide) {
+      hide.addEventListener('click', () => {
+        if (post.ctrl) post.ctrl.pause();
+        setOpen(post, false);
+        art.focus();
+      });
+    }
 
     art.addEventListener('click', () => {
-      if (post.ctrl) { post.ctrl.toggle(); return; }
+      if (post.ctrl) {
+        if (post.classList.contains('is-open')) post.ctrl.toggle();
+        else { setOpen(post, true); post.ctrl.play(); }
+        return;
+      }
       if (post.opening) return;
       post.opening = true;
-      box.hidden = false;
+      setOpen(post, true);
       const open = post.dataset.kind === 'youtube' ? openYouTube : openSoundCloud;
       open(post, box).then((ctrl) => {
         post.ctrl = ctrl;
       }).catch(() => {
         // The player could not be loaded: open the post's own link instead.
-        box.hidden = true;
+        setOpen(post, false);
         const link = post.querySelector('.post-meta a');
         if (link) window.open(link.href, '_blank', 'noopener');
       }).finally(() => { post.opening = false; });

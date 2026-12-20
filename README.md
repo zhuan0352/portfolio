@@ -37,9 +37,12 @@ and nothing to install.
 
   (Don't use `sips` for this: it renders the PDF at screen resolution and
   then enlarges it, which is why the old preview was blurry.)
-- **Colours:** text and accent colours are the variables under `:root` in
-  `style.css`. The page colour of each section is `page` in `PRESETS` in
-  `background.js`, and `tint` is the colour of its pattern.
+- **Colours:** text and link colours are the variables under `:root` in
+  `style.css`, with a dark-mode set under `prefers-color-scheme: dark` just
+  below. Dark mode follows the visitor's system setting. Each section's page
+  and pattern colours are `page` and `tint` in `PRESETS` in `background.js`,
+  and `pageDark` and `tintDark` for dark mode. Keep text at 4.5:1 contrast or
+  better against every section colour.
 - **Background:** each section has a `data-bg="name"` attribute, and
   `PRESETS` in `background.js` has an entry with the same name. The comment
   above `PRESETS` explains each setting. Keep `contrast` modest so text stays easy
@@ -75,6 +78,26 @@ python3 -m http.server 4173
 ```
 
 Then open <http://localhost:4173>.
+
+## View count
+
+Visits are counted privately by Cloudflare Web Analytics (Cloudflare
+dashboard → Web Analytics → zhuoran6.com). The snippet is at the bottom of
+`index.html` and runs only on the live site. Keep the site's setting on
+"Enable with JS Snippet installation": automatic injection can't work while
+the DNS records are DNS only.
+
+## Before publishing
+
+If you changed `style.css` or any script, run:
+
+```bash
+python3 tools/stamp_assets.py
+```
+
+It updates the version stamp (`?v=…`) on those links in `index.html`, so
+visitors' browsers fetch the new files instead of mixing an old saved script
+with the new page.
 
 ## Publish with GitHub Pages
 
