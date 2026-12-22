@@ -1,5 +1,5 @@
 // Highlights the navigation link for the section being read, keeps the footer
-// year current, runs the mood slider, wakes the project demos early, and
+// year current, switches between light and dark, runs the mood slider, wakes the project demos early, and
 // plays blog videos.
 (() => {
   'use strict';
@@ -40,6 +40,52 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   update();
+})();
+
+// Light/dark button. The page follows the visitor's system setting until they
+// press it; after that their choice is kept in this browser. Choosing the same
+// look as the system goes back to following the system.
+(() => {
+  'use strict';
+
+  const button = document.getElementById('theme-toggle');
+  const root = document.documentElement;
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
+  const KEY = 'theme';
+  if (!button) return;
+
+  let chosen = null;
+  try { chosen = localStorage.getItem(KEY); } catch (e) { /* private mode */ }
+  if (chosen !== 'light' && chosen !== 'dark') chosen = null;
+
+  const systemTheme = () => (system.matches ? 'dark' : 'light');
+
+  function show(theme) {
+    const changed = root.dataset.theme !== theme;
+    if (changed) root.classList.add('theme-switching');
+    root.dataset.theme = theme;
+    const other = theme === 'dark' ? 'light' : 'dark';
+    button.setAttribute('aria-label', `Switch to ${other} mode`);
+    button.title = other === 'dark' ? 'Dark mode' : 'Light mode';
+    if (changed) {
+      document.dispatchEvent(new Event('themechange'));   // background.js repaints
+      getComputedStyle(root).color;                       // apply the new colours before transitions return
+      setTimeout(() => root.classList.remove('theme-switching'), 50);
+    }
+  }
+
+  button.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    chosen = next === systemTheme() ? null : next;
+    try {
+      if (chosen) localStorage.setItem(KEY, chosen);
+      else localStorage.removeItem(KEY);
+    } catch (e) { /* private mode */ }
+    show(next);
+  });
+
+  system.addEventListener('change', () => { if (!chosen) show(systemTheme()); });
+  show(chosen || systemTheme());
 })();
 
 // "How's your week going?" The slider has no labels on purpose: the visitor

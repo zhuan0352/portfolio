@@ -38,8 +38,10 @@ and nothing to install.
   (Don't use `sips` for this: it renders the PDF at screen resolution and
   then enlarges it, which is why the old preview was blurry.)
 - **Colours:** text and link colours are the variables under `:root` in
-  `style.css`, with a dark-mode set under `prefers-color-scheme: dark` just
-  below. Dark mode follows the visitor's system setting. Each section's page
+  `style.css`, with a dark-mode set under `:root[data-theme="dark"]` just
+  below. Dark mode follows the visitor's system setting until they press the
+  light/dark button in the top bar; their choice is remembered in their
+  browser. Each section's page
   and pattern colours are `page` and `tint` in `PRESETS` in `background.js`,
   and `pageDark` and `tintDark` for dark mode. Keep text at 4.5:1 contrast or
   better against every section colour.

@@ -6,12 +6,25 @@
   <title>Zhuoran Liu</title>
   <meta name="description" content="Zhuoran Liu — a software engineer who enjoys turning ideas into practical applications.">
   <meta name="theme-color" content="#cfeac8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#13201a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0c1719" media="(prefers-color-scheme: dark)">
+
+  <!-- Light or dark: the visitor's own choice if they made one, otherwise their
+       system setting. Runs before anything is drawn so the page never flashes. -->
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) { /* private mode */ }
+      if (saved !== 'light' && saved !== 'dark') {
+        saved = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = saved;
+    })();
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=083e4fdc39">
+  <link rel="stylesheet" href="assets/css/style.css?v=f07055cd54">
 </head>
 <body>
   <canvas id="bg" aria-hidden="true"></canvas>
@@ -24,9 +37,13 @@
         <a href="#about">About</a>
         <a href="#experience"><span class="nav-long">Experience</span><span class="nav-short">Work</span></a>
         <a href="#projects">Projects</a>
-        <a href="#beyond-code">Beyond Code</a>
+        <a href="#beyond-code"><span class="nav-long">Beyond Code</span><span class="nav-short">Beyond</span></a>
         <a href="#resume">Resume</a>
       </nav>
+      <button id="theme-toggle" class="bg-toggle theme-toggle" type="button" aria-label="Switch to dark mode" title="Dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7 9.8 9.8 0 1 0 12.6 12.6.6.6 0 0 0-.7-.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v2.8M12 19.4v2.8M1.8 12h2.8M19.4 12h2.8M4.8 4.8l2 2M17.2 17.2l2 2M4.8 19.2l2-2M17.2 6.8l2-2"/></svg>
+      </button>
       <button id="bg-toggle" class="bg-toggle" type="button" aria-pressed="false" aria-label="Pause background animation" title="Pause background">
         <svg class="icon-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2" width="2.2" height="8"/><rect x="7.3" y="2" width="2.2" height="8"/></svg>
         <svg class="icon-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8 10 6 3 10.2z"/></svg>
@@ -249,8 +266,8 @@
     </div>
   </footer>
 
-  <script src="assets/js/background.js?v=e19b95ab2f" defer></script>
-  <script src="assets/js/main.js?v=87edcd694b" defer></script>
+  <script src="assets/js/background.js?v=7a6f36e9dc" defer></script>
+  <script src="assets/js/main.js?v=4e06f1e64a" defer></script>
 
   <!--
     Cloudflare Web Analytics: a private view count, seen only in your

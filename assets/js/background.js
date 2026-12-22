@@ -35,17 +35,18 @@
   // tint     colour of the pattern (a deeper shade of the page colour works best)
   // pageDark, tintDark  the same two colours in dark mode
   const PRESETS = {
-    about:      { freq: 1.00, warp: 0.85, levels: 5, cell: 2, contrast: 0.90, lines: 0.00, speed: 0.700, page: '#cfeac8', tint: '#4c9c49', pageDark: '#13201a', tintDark: '#5a9a60' },
-    experience: { freq: 1.00, warp: 0.85, levels: 4, cell: 3, contrast: 0.90, lines: 0.00, speed: 0.300, page: '#cfeac8', tint: '#4c9c49', pageDark: '#13201a', tintDark: '#5a9a60' },
-    blog:       { freq: 0.85, warp: 1.25, levels: 8, cell: 2, contrast: 1.00, lines: 1.00, speed: 0.026, page: '#cfe1f1', tint: '#4c80b8', pageDark: '#101a25', tintDark: '#5684bb' },
-    projects:   { freq: 1.25, warp: 0.60, levels: 4, cell: 6, contrast: 0.90, lines: 0.00, speed: 0.022, page: '#e1d7f3', tint: '#8163c4', pageDark: '#1a1626', tintDark: '#8670c2' },
-    resume:     { freq: 0.45, warp: 0.50, levels: 3, cell: 3, contrast: 0.75, lines: 0.00, speed: 0.016, page: '#f6dad0', tint: '#d47258', pageDark: '#231714', tintDark: '#bd7058' },
+    about:      { freq: 1.00, warp: 0.85, levels: 5, cell: 2, contrast: 0.90, lines: 0.00, speed: 0.700, page: '#cfeac8', tint: '#4c9c49', pageDark: '#0c1719', tintDark: '#2c6e66' },
+    experience: { freq: 1.00, warp: 0.85, levels: 4, cell: 3, contrast: 0.90, lines: 0.00, speed: 0.300, page: '#cfeac8', tint: '#4c9c49', pageDark: '#0c1719', tintDark: '#2c6e66' },
+    blog:       { freq: 0.85, warp: 1.25, levels: 8, cell: 2, contrast: 1.00, lines: 1.00, speed: 0.026, page: '#cfe1f1', tint: '#4c80b8', pageDark: '#0c1420', tintDark: '#3a669c' },
+    projects:   { freq: 1.25, warp: 0.60, levels: 4, cell: 6, contrast: 0.90, lines: 0.00, speed: 0.022, page: '#e1d7f3', tint: '#8163c4', pageDark: '#12111f', tintDark: '#544a94' },
+    resume:     { freq: 0.45, warp: 0.50, levels: 3, cell: 3, contrast: 0.75, lines: 0.00, speed: 0.016, page: '#f6dad0', tint: '#d47258', pageDark: '#181119', tintDark: '#7d4566' },
   };
 
   // The lamp that follows the cursor.
   const LAMP = {
     size: 0.20,   // radius, as a share of the window height
     glow: 0.55,   // how much the page brightens under it (0 to 1)
+    glowDark: 0.40, // the same in dark mode, where it glows in the section's tint instead of white
     calm: 0.60,   // how much the pattern fades under it (0 to 1)
     bend: 0.80,   // how strongly the pattern bulges around it
   };
@@ -85,7 +86,7 @@
   const toggle = document.getElementById('bg-toggle');
   const column = document.querySelector('main');
   const themeMetas = [...document.querySelectorAll('meta[name="theme-color"]')];
-  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => document.documentElement.dataset.theme === 'dark';
   const sections = [...document.querySelectorAll('[data-bg]')].filter((el) => PRESETS[el.dataset.bg]);
   if (!canvas || !sections.length) return;
 
@@ -122,6 +123,7 @@
     uniform float uMix;
     uniform vec3  uLamp;      // cursor lamp: x, y in pixels, and strength 0 to 1
     uniform vec4  uLampCfg;   // size, glow, calm, bend
+    uniform vec3  uGlow;      // colour the lamp brightens the page toward
 
     vec3 hash3(vec3 p) {
       p = vec3(dot(p, vec3(127.1, 311.7, 74.7)),
@@ -205,7 +207,7 @@
 
       // The cursor lamp: brighter page, quieter pattern.
       float lamp = lampAt(gl_FragCoord.xy);
-      vec3 page = mix(uBg, vec3(1.0), lamp * uLampCfg.y);
+      vec3 page = mix(uBg, uGlow, lamp * uLampCfg.y);
 
       float a = clamp(i * uContrast * light * veil * (1.0 - lamp * uLampCfg.z), 0.0, 1.0);
       gl_FragColor = vec4(mix(page, uFg, a), 1.0);
@@ -248,7 +250,7 @@
 
   const U = {};
   for (const name of ['uRes', 'uTime', 'uSeed', 'uFreq', 'uWarp', 'uContrast', 'uLines', 'uBg', 'uFg',
-    'uLight', 'uColumn', 'uVeil', 'uStepA', 'uStepB', 'uMix', 'uLamp', 'uLampCfg']) {
+    'uLight', 'uColumn', 'uVeil', 'uStepA', 'uStepB', 'uMix', 'uLamp', 'uLampCfg', 'uGlow']) {
     U[name] = gl.getUniformLocation(program, name);
   }
 
@@ -261,7 +263,7 @@
 
   const SMOOTH_KEYS = ['freq', 'warp', 'contrast', 'lines', 'speed'];
   function buildPresets() {
-    const dark = darkQuery.matches;
+    const dark = isDark();
     return sections.map((el) => {
       const p = PRESETS[el.dataset.bg];
       const page = dark && p.pageDark ? p.pageDark : p.page;
@@ -461,7 +463,8 @@
     gl.uniform3fv(U.uFg, cur.tint);
     gl.uniform2f(U.uLight, light[0], light[1]);
     gl.uniform3f(U.uLamp, lamp[0] * dpr, (canvas.clientHeight - lamp[1]) * dpr, lamp[2]);
-    gl.uniform4f(U.uLampCfg, LAMP.size, LAMP.glow, LAMP.calm, LAMP.bend);
+    gl.uniform4f(U.uLampCfg, LAMP.size, isDark() ? LAMP.glowDark : LAMP.glow, LAMP.calm, LAMP.bend);
+    gl.uniform3fv(U.uGlow, isDark() ? cur.tint : [1, 1, 1]);
     gl.uniform2f(U.uColumn, colX, colHalf);
     gl.uniform1f(U.uVeil, TEXT_VEIL);
     gl.uniform2f(U.uStepA, Math.max(1, Math.round(stepA.cell * dpr)), stepA.levels);
@@ -544,8 +547,8 @@
 
   const relayout = () => { measure(); if (paused) snapToScroll(); };
 
-  // Light/dark switched while the page is open: swap the colours at once.
-  darkQuery.addEventListener('change', () => {
+  // Light/dark switched while the page is open (main.js): swap the colours at once.
+  document.addEventListener('themechange', () => {
     presets = buildPresets();
     section = -1;
     snapToScroll();

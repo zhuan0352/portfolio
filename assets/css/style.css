@@ -15,22 +15,23 @@
   --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
-/* Dark mode follows the visitor's system setting. Section colours for it are
-   pageDark and tintDark in assets/js/background.js. All text passes 4.5:1. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #13201a;
-    --bg-rgb: 19, 32, 26;
-    --ink: #ece7dc;
-    --muted: #bcb5a7;
-    --faint: #a39c8e;
-    --accent: #e5a27f;
-    --rule: rgba(236, 231, 220, 0.16);
-    --card: rgba(255, 255, 255, 0.06);
-  }
+/* Dark mode. The script in index.html's <head> sets data-theme from the visitor's
+   system setting, or from the light/dark button in the top bar. Section colours
+   for it are pageDark and tintDark in assets/js/background.js. All text passes 4.5:1. */
+:root[data-theme="dark"] {
+  --bg: #0c1719;
+  --bg-rgb: 12, 23, 25;
+  --ink: #ece7dc;
+  --muted: #bcb5a7;
+  --faint: #b3ac9e;
+  --accent: #e5a27f;
+  --rule: rgba(236, 231, 220, 0.16);
+  --card: rgba(255, 255, 255, 0.06);
+
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -183,7 +184,12 @@ a:hover { color: var(--accent); }
 .bg-toggle .icon-play { display: none; }
 .bg-toggle[aria-pressed="true"] .icon-play { display: block; }
 .bg-toggle[aria-pressed="true"] .icon-pause { display: none; }
-.no-webgl .bg-toggle { display: none; }
+.no-webgl #bg-toggle { display: none; }
+/* Light/dark button: shows what a press switches to */
+.theme-toggle svg { width: 0.85rem; height: 0.85rem; }
+.theme-toggle .icon-sun { display: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 /* A 44 px tap area around the 30 px button */
 .bg-toggle::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
 
@@ -752,6 +758,9 @@ h3 {
   .project-head { flex-direction: column; gap: 0.2rem; }
   .nav-inner { gap: 0.75rem; }
   .nav nav { gap: 0.75rem; font-size: 0.6875rem; letter-spacing: 0.03em; }
+  /* The two round buttons sit closer here, so their tap areas meet halfway */
+  .theme-toggle::after { right: -4px; }
+  #bg-toggle::after { left: -4px; }
   .entry-head { flex-direction: column; gap: 0.1rem; }
 }
 
@@ -769,19 +778,24 @@ h3 {
   .nav-long { display: none; }
   .nav-short { display: inline; }
 }
+/* Very small phones: the section links scroll sideways rather than widen the page */
+@media (max-width: 350px) {
+  .nav nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+}
+
+/* While switching, everything changes at once instead of fading at its own pace */
+.theme-switching, .theme-switching * { transition: none !important; }
 
 /* Dark mode details the colour variables don't cover */
-@media (prefers-color-scheme: dark) {
-  .mood-track { --track: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4); }
-  .stage { background:
-      radial-gradient(120% 90% at 25% 15%, rgba(255, 255, 255, 0.10), transparent 60%),
-      linear-gradient(155deg, rgba(255, 255, 255, 0.04), color-mix(in srgb, var(--tint, #444) 30%, transparent)); }
-  .stage { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
-  .tablet { background: #2a2c30; }
-  .resume-page { filter: brightness(0.9); }
-  .stage-photo { filter: brightness(0.82); }
-  ::selection { color: #13201a; }
-}
+:where([data-theme="dark"]) .mood-track { --track: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4); }
+:where([data-theme="dark"]) .stage { background:
+    radial-gradient(120% 90% at 25% 15%, rgba(255, 255, 255, 0.10), transparent 60%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.04), color-mix(in srgb, var(--tint, #444) 30%, transparent)); }
+:where([data-theme="dark"]) .stage { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+:where([data-theme="dark"]) .tablet { background: #2a2c30; }
+:where([data-theme="dark"]) .resume-page { filter: brightness(0.9); }
+:where([data-theme="dark"]) .stage-photo { filter: brightness(0.82); }
+:where([data-theme="dark"], [data-theme="dark"] *)::selection { color: #0c1719; }
 
 /* Reduce Transparency: solid surfaces instead of see-through and blurred ones. */
 @media (prefers-reduced-transparency: reduce) {
@@ -816,8 +830,8 @@ h3 {
   .project-text, .posts { background: rgb(var(--bg-rgb)); }
   .tags span, .post + .post { border-color: var(--rule); }
 }
-@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
-  :root {
+@media (prefers-contrast: more) {
+  :root[data-theme="dark"] {
     --ink: #f6f2ea;
     --muted: #d8d2c6;
     --faint: #c6bfb2;
